@@ -254,73 +254,6 @@
         font-weight: 500;
       }
 
-      .definition-module {
-        background: linear-gradient(135deg, #fff9f0 0%, #fff5e6 100%);
-        border-radius: 12px;
-        padding: 20px;
-        margin-bottom: 20px;
-        border-left: 4px solid #d4af37;
-        box-shadow: 0 2px 8px rgba(74, 43, 18, 0.08);
-      }
-
-      .definition-header {
-        margin-bottom: 15px;
-        padding-bottom: 10px;
-        border-bottom: 2px solid rgba(212, 175, 55, 0.3);
-      }
-
-      .definition-title {
-        font-size: 0.9rem;
-        color: #8b6914;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-      }
-
-      .definition-content {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-      }
-
-      .definition-item {
-        display: flex;
-        align-items: flex-start;
-        gap: 8px;
-      }
-
-      .definition-label {
-        font-size: 0.9rem;
-        color: #8b6914;
-        font-weight: 600;
-        min-width: 50px;
-        flex-shrink: 0;
-      }
-
-      .definition-value {
-        font-size: 0.95rem;
-        color: #4a2b12;
-        line-height: 1.5;
-        flex: 1;
-      }
-
-      .characteristics-tags {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        flex: 1;
-      }
-
-      .characteristic-tag {
-        background: linear-gradient(135deg, #d4af37 0%, #c9a227 100%);
-        color: #fff;
-        padding: 4px 12px;
-        border-radius: 12px;
-        font-size: 0.85rem;
-        font-weight: 500;
-        box-shadow: 0 2px 4px rgba(212, 175, 55, 0.3);
-      }
-
       .core-metrics {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -486,24 +419,6 @@
         .flavor-tag {
           padding: 6px 12px;
           font-size: 0.85rem;
-        }
-
-        .definition-module {
-          padding: 15px;
-        }
-
-        .definition-item {
-          flex-direction: column;
-          gap: 4px;
-        }
-
-        .definition-label {
-          min-width: auto;
-        }
-
-        .characteristic-tag {
-          padding: 3px 10px;
-          font-size: 0.8rem;
         }
       }
 
@@ -836,100 +751,9 @@
             keywords: this.extractKeywords(answer),
             expertSummary: this.generateExpertSummary(cleanedAnswer),
             hasDetails: this.hasDetailedContent(answer),
-            cleanedAnswer: cleanedAnswer,
-            definition: this.extractDefinition(answer)
+            cleanedAnswer: cleanedAnswer
           };
           return summary;
-        }
-
-        extractDefinition(text) {
-          const definition = {
-            name: this.extractBeerName(text),
-            abv: this.extractABV(text),
-            ibu: this.extractIBU(text),
-            flavor: this.extractFlavorProfile(text),
-            characteristics: this.extractCharacteristics(text),
-            style: this.extractBeerStyle(text)
-          };
-          return definition;
-        }
-
-        extractBeerName(text) {
-          const namePatterns = [
-            /(?:啤酒|饮品|西打|精酿)[：:]\s*([^\n，,。]+)/,
-            /(?:这款|这种|该)[^\n]{0,10}(啤酒|西打|饮品)/,
-            /^([^\n]{2,20})(?:啤酒|西打|饮品)/
-          ];
-          
-          for (const pattern of namePatterns) {
-            const match = text.match(pattern);
-            if (match) {
-              return match[1].trim();
-            }
-          }
-          
-          return '精酿啤酒';
-        }
-
-        extractFlavorProfile(text) {
-          const flavorPatterns = [
-            /(?:风味|口感|味道)[：:]\s*([^\n。]+)/,
-            /(?:具有|带有|呈现)([^。]{0,30})(?:风味|口感|味道)/,
-            /(?:柑橘|松木|焦糖|巧克力|咖啡|热带水果|花香|麦芽|果香|坚果|香草|烟熏|苦味|甜味|酸味|清爽|醇厚|轻盈)[^。]{0,20}/
-          ];
-          
-          for (const pattern of flavorPatterns) {
-            const match = text.match(pattern);
-            if (match) {
-              return match[0].trim();
-            }
-          }
-          
-          return '独特风味';
-        }
-
-        extractCharacteristics(text) {
-          const characteristics = [];
-          
-          const characteristicPatterns = [
-            { pattern: /清爽|轻盈|干净/g, label: '清爽' },
-            { pattern: /醇厚|浓郁|厚重/g, label: '醇厚' },
-            { pattern: /苦味|苦涩/g, label: '苦味' },
-            { pattern: /甜味|甘甜/g, label: '甜味' },
-            { pattern: /酸味|酸爽/g, label: '酸味' },
-            { pattern: /果香|水果/g, label: '果香' },
-            { pattern: /花香|花香/g, label: '花香' },
-            { pattern: /麦芽|麦香/g, label: '麦香' }
-          ];
-          
-          characteristicPatterns.forEach(({ pattern, label }) => {
-            if (pattern.test(text)) {
-              characteristics.push(label);
-            }
-          });
-          
-          return characteristics.length > 0 ? characteristics.slice(0, 4) : ['独特'];
-        }
-
-        extractBeerStyle(text) {
-          const stylePatterns = [
-            /(?:IPA|印度淡色艾尔)/i,
-            /(?:世涛|Stout)/i,
-            /(?:艾尔|Ale)/i,
-            /(?:拉格|Lager)/i,
-            /(?:小麦|Wheat)/i,
-            /(?:西打|Cider)/i,
-            /(?:黑啤|Black)/i,
-            /(?:白啤|White)/i
-          ];
-          
-          for (const pattern of stylePatterns) {
-            if (pattern.test(text)) {
-              return pattern.source.replace(/[\/\\()]/g, '').trim();
-            }
-          }
-          
-          return '精酿';
         }
 
         renderSummaryMode(summary, fullAnswer) {
@@ -939,48 +763,6 @@
           html += `<div class="summary-label">🎯 专家总结</div>`;
           html += `<div class="summary-text">${summary.expertSummary}</div>`;
           html += '</div>';
-          
-          if (summary.definition) {
-            html += '<div class="definition-module">';
-            html += '<div class="definition-header">';
-            html += '<span class="definition-title">📋 定义</span>';
-            html += '</div>';
-            html += '<div class="definition-content">';
-            
-            if (summary.definition.name) {
-              html += `<div class="definition-item">
-                <span class="definition-label">名称：</span>
-                <span class="definition-value">${summary.definition.name}</span>
-              </div>`;
-            }
-            
-            if (summary.definition.style) {
-              html += `<div class="definition-item">
-                <span class="definition-label">类型：</span>
-                <span class="definition-value">${summary.definition.style}</span>
-              </div>`;
-            }
-            
-            if (summary.definition.flavor) {
-              html += `<div class="definition-item">
-                <span class="definition-label">风味：</span>
-                <span class="definition-value">${summary.definition.flavor}</span>
-              </div>`;
-            }
-            
-            if (summary.definition.characteristics && summary.definition.characteristics.length > 0) {
-              html += `<div class="definition-item">
-                <span class="definition-label">特点：</span>
-                <div class="characteristics-tags">`;
-              summary.definition.characteristics.forEach(char => {
-                html += `<span class="characteristic-tag">${char}</span>`;
-              });
-              html += '</div></div>';
-            }
-            
-            html += '</div>';
-            html += '</div>';
-          }
           
           if (summary.abv || summary.ibu) {
             html += '<div class="core-metrics">';
